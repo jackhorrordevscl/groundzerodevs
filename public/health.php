@@ -7,6 +7,9 @@
  * No versions, paths or settings are exposed; details go to error_log.
  */
 
+// A printed warning would send a 200 before the status is set, and would expose server paths.
+ini_set('display_errors', '0');
+
 // Reuse the contact form's own config and data directory rules without handling a submission.
 define('GZD_LIBRARY_ONLY', true);
 require __DIR__ . '/contact.php';
@@ -24,9 +27,15 @@ if ($method !== 'GET' && $method !== 'HEAD') {
     exit;
 }
 
-$healthy = gzd_data_dir(gzd_config()) !== null;
-if (!$healthy) {
-    error_log('health.php: contact data dir unusable');
+try {
+    $healthy = gzd_data_dir(gzd_config()) !== null;
+    if (!$healthy) {
+        error_log('health.php: contact data dir unusable');
+    }
+} catch (Throwable $e) {
+    // A broken contact.local.php lands here.
+    $healthy = false;
+    error_log('health.php: ' . $e->getMessage());
 }
 
 http_response_code($healthy ? 200 : 503);
