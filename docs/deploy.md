@@ -1,6 +1,6 @@
 # Deploy to HostGator (shared hosting)
 
-Static Astro site plus one PHP script (`contact.php`). Everything in `dist/` goes into `public_html/`.
+Static Astro site plus two PHP scripts (`contact.php` and `health.php`). Everything in `dist/` goes into `public_html/`.
 
 **Flow used in production:** build, zip the **contents** of `dist/` (including dotfiles such as `.htaccess`), upload the zip through cPanel File Manager into `public_html/` and extract it there, overwriting. FTP is optional: this server does not support FTPS (explicit TLS), so the FTP notes below only apply if you choose plain FTP. On Windows, create the zip with .NET `ZipArchive` and `/` path separators; the built-in `tar` can produce a corrupt zip.
 Mail setup (SPF/DKIM/DMARC, transport, throttle) lives in [`email-setup.md`](email-setup.md); analytics in [`analytics.md`](analytics.md).
@@ -23,7 +23,7 @@ npm run build
 PUBLIC_CF_BEACON_TOKEN=<token> npm run build
 ```
 
-Check `dist/` contains `.htaccess`, `contact.php`, `contact.config.php`, `index.html`, `en/index.html`, `sitemap-*.xml`, `robots.txt`, `og.png`, favicons. Do **not** upload `contact.local.php` unless you need overrides (it is gitignored and never built).
+Check `dist/` contains `.htaccess`, `contact.php`, `health.php`, `contact.config.php`, `index.html`, `en/index.html`, `sitemap-*.xml`, `robots.txt`, `og.png`, favicons. Do **not** upload `contact.local.php` unless you need overrides (it is gitignored and never built).
 
 ## Upload
 
@@ -47,6 +47,7 @@ Run in a private window or after a hard refresh.
 - [ ] `/og.png` returns 200 (1200x630).
 - [ ] `/contact.config.php` returns **403**. Also `/contact.local.php` (403 or 404) and `/.htaccess` (403).
 - [ ] `/contact.php` opened in the browser (GET) returns 405, not a blank 200 or a PHP error.
+- [ ] `/health.php` returns **200** with `{"status":"ok"}`. Point uptime monitors here: `503` `{"status":"fail"}` means PHP runs but the contact data directory or config is unusable (see `error_log`). It does not prove mail delivery.
 - [ ] Form submit in ES: success message appears.
 - [ ] Form submit in EN: success message appears.
 - [ ] Both messages arrive in the `contacto@` inbox, **not spam**; Reply targets the visitor. In Gmail "Show original": SPF, DKIM, DMARC = PASS.

@@ -57,7 +57,7 @@ PHP_BIN=/path/to/php npm run test:contact   # PHP_BIN defaults to `php` on PATH
 | `src/i18n/` | Typed dictionaries: `types.ts` (shape), `es.ts` (default), `en.ts`. |
 | `src/data/cases.ts` | Case URLs, status and image paths. |
 | `src/pages/` | `/` (ES) and `/en/` (EN). |
-| `public/` | `contact.php`, `contact.config.php`, `.htaccess`, `robots.txt`, favicons, OG image, case screenshots in `src/assets/cases/` (resized at build). |
+| `public/` | `contact.php`, `contact.config.php`, `health.php`, `.htaccess`, `robots.txt`, favicons, OG image, case screenshots in `src/assets/cases/` (resized at build). |
 | `tests/` | Contact handler tests. |
 | `docs/` | Deploy, email and analytics guides. |
 | `odd/tasks/` | Working plan and decisions log. |
