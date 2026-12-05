@@ -19,6 +19,7 @@ async function startServer(port, overrides) {
   mkdirSync(data);
   copyFileSync(join(PUBLIC, 'contact.php'), join(root, 'contact.php'));
   copyFileSync(join(PUBLIC, 'contact.config.php'), join(root, 'contact.config.php'));
+  copyFileSync(join(PUBLIC, 'health.php'), join(root, 'health.php'));
   const cfg = { transport: 'file', data_dir: data, ...overrides };
   // PHP single-quoted literal: only backslash and quote need escaping.
   const lit = (v) => (typeof v === 'string' ? JSON.stringify(v).replace(/\$/g, '\\$') : String(v));
@@ -32,10 +33,10 @@ async function startServer(port, overrides) {
   throw new Error('php server did not start');
 }
 
-function request(port, method, headers, form) {
+function request(port, method, headers, form, path = '/contact.php') {
   return new Promise((resolveReq, reject) => {
     const body = form ? new URLSearchParams(form).toString() : undefined;
-    const req = http.request({ host: '127.0.0.1', port, path: '/contact.php', method, headers: {
+    const req = http.request({ host: '127.0.0.1', port, path, method, headers: {
       ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(body) } : {}),
       ...headers,
     } }, (res) => {
@@ -240,4 +241,29 @@ test('delivery failure returns error=send without leaking details', async () => 
   const r = await request(s.port, 'POST', { ...same(s.port), ...json }, good);
   assert.equal(r.status, 500);
   assert.deepEqual(JSON.parse(r.body), { ok: false, error: 'send' });
+});
+
+const health = (port, method = 'GET') => request(port, method, {}, undefined, '/health.php');
+
+test('health: GET returns 200 {status:"ok"} and is never cached', async () => {
+  const r = await health(open.port);
+  assert.equal(r.status, 200);
+  assert.deepEqual(JSON.parse(r.body), { status: 'ok' });
+  assert.equal(r.headers['cache-control'], 'no-store');
+  assert.match(r.headers['content-type'], /^application.json/);
+});
+
+test('health: HEAD returns 200 and POST returns 405', async () => {
+  assert.equal((await health(open.port, 'HEAD')).status, 200);
+  const r = await health(open.port, 'POST');
+  assert.equal(r.status, 405);
+  assert.equal(r.headers.allow, 'GET, HEAD');
+});
+
+test('health: unusable data directory returns 503 without leaking paths', async () => {
+  // A directory cannot be created below a regular file.
+  const broken = await startServer(18089, { data_dir: join(PUBLIC, 'robots.txt', 'data') });
+  const r = await health(broken.port);
+  assert.equal(r.status, 503);
+  assert.deepEqual(JSON.parse(r.body), { status: 'fail' });
 });

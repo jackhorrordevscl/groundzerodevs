@@ -314,4 +314,7 @@ function gzd_handle()
     gzd_respond(null, $lang, 200);
 }
 
-gzd_handle();
+// health.php includes this file for its helpers only.
+if (!defined('GZD_LIBRARY_ONLY')) {
+    gzd_handle();
+}

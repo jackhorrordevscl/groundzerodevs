@@ -47,6 +47,7 @@ Run in a private window or after a hard refresh.
 - [ ] `/og.png` returns 200 (1200x630).
 - [ ] `/contact.config.php` returns **403**. Also `/contact.local.php` (403 or 404) and `/.htaccess` (403).
 - [ ] `/contact.php` opened in the browser (GET) returns 405, not a blank 200 or a PHP error.
+- [ ] `/health.php` returns **200** with `{"status":"ok"}`. Point uptime monitors here: `503` `{"status":"fail"}` means PHP runs but the contact data directory is unusable (see `error_log`). It does not prove mail delivery.
 - [ ] Form submit in ES: success message appears.
 - [ ] Form submit in EN: success message appears.
 - [ ] Both messages arrive in the `contacto@` inbox, **not spam**; Reply targets the visitor. In Gmail "Show original": SPF, DKIM, DMARC = PASS.
