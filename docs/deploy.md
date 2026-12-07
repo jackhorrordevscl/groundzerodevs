@@ -34,6 +34,8 @@ Upload the **contents** of `dist/` into `public_html/` (not the `dist` folder it
 - Prefer FTPS (explicit TLS) or SFTP if the account offers it; plain FTP sends the password unencrypted.
 - Before overwriting, download the current `public_html/` to a dated local folder (rollback, below).
 
+`public_html/` also holds files that are not in `dist/` and must stay: `gz-core-feed.php`, `gz-core-feed.config.php` and the `gz-feed/` folder, which Ground Zero - Core writes for the Instagram posts section. Never empty `public_html/` before extracting.
+
 ## Smoke tests, in order
 
 Run in a private window or after a hard refresh.

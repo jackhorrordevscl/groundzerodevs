@@ -30,7 +30,8 @@ const t = getDictionary(lang);
 </section>
 
 <script>
-  const MAX = 6;
+  import { selectPosts } from '../data/posts';
+
   const section = document.querySelector<HTMLElement>('[data-posts]');
   const list = section?.querySelector<HTMLUListElement>('[data-posts-list]');
 
@@ -45,28 +46,24 @@ const t = getDictionary(lang);
     if (!section || !list) return;
     const res = await fetch('/gz-feed/feed.json', { cache: 'no-cache' });
     if (!res.ok) return;
-    const feed = await res.json();
-    if (feed?.version !== 1 || !Array.isArray(feed.posts) || feed.posts.length === 0) return;
+    const posts = selectPosts(await res.json());
     const date = new Intl.DateTimeFormat(section.dataset.locale, { day: 'numeric', month: 'long', year: 'numeric' });
-    for (const post of feed.posts.slice(0, MAX)) {
-      const image = post.images?.[0];
-      if (!image?.webp || !post.permalink?.startsWith('https://www.instagram.com/')) continue;
-      const caption = String(post.caption ?? '').split('\n')[0];
+    for (const post of posts) {
       const item = document.createElement('li');
       item.className = 'card';
 
       const picture = document.createElement('picture');
-      if (image.avif) {
+      if (post.avif) {
         const source = document.createElement('source');
         source.type = 'image/avif';
-        source.srcset = `/gz-feed/${image.avif}`;
+        source.srcset = `/gz-feed/${post.avif}`;
         picture.append(source);
       }
       const img = document.createElement('img');
-      img.src = `/gz-feed/${image.webp}`;
-      img.alt = caption;
-      img.width = image.width;
-      img.height = image.height;
+      img.src = `/gz-feed/${post.webp}`;
+      img.alt = post.caption;
+      img.width = post.width;
+      img.height = post.height;
       img.loading = 'lazy';
       img.decoding = 'async';
       picture.append(img);
@@ -75,8 +72,10 @@ const t = getDictionary(lang);
       content.className = 'content';
       const meta = document.createElement('div');
       meta.className = 'meta';
-      meta.append(text('time', 'kind', date.format(new Date(post.posted_at))));
-      if ((post.images?.length ?? 0) > 1) meta.append(text('span', 'count', `1/${post.images.length}`));
+      const time = text('time', 'kind', date.format(post.postedAt));
+      time.setAttribute('datetime', post.postedAt.toISOString());
+      meta.append(time);
+      if (post.count > 1) meta.append(text('span', 'count', `1/${post.count}`));
       const link = document.createElement('a');
       link.href = post.permalink;
       link.target = '_blank';
@@ -85,7 +84,7 @@ const t = getDictionary(lang);
       const arrow = text('span', '', '↗');
       arrow.setAttribute('aria-hidden', 'true');
       link.append(arrow, text('span', 'sr-only', section.dataset.newTab ?? ''));
-      content.append(meta, text('p', 'caption', caption), link);
+      content.append(meta, text('p', 'caption', post.caption), link);
 
       item.append(picture, content);
       list.append(item);
@@ -139,9 +138,8 @@ const t = getDictionary(lang);
   .grid :global(img) {
     display: block;
     width: 100%;
+    /* Never cropped: the posts are text, and their proportions differ. */
     height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
     border-bottom: 1px dashed var(--color-dark-line);
   }
   .grid :global(.content) {
