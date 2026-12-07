@@ -48,6 +48,8 @@ export interface Dictionary {
     title: string;
     steps: { name: string; text: string }[];
   };
+  // Instagram posts read at runtime from /gz-feed/feed.json.
+  posts: { id: string; label: string; title: string; link: string; locale: string };
   contact: {
     label: string;
     title: string;

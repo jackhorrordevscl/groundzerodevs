@@ -53,7 +53,7 @@ PHP_BIN=/path/to/php npm run test:contact   # PHP_BIN defaults to `php` on PATH
 
 | Path | What it holds |
 | --- | --- |
-| `src/components/` | One Astro component per section (Hero, Pillars, Cases, Sustain, Process, Contact, Footer, Header). |
+| `src/components/` | One Astro component per section (Hero, Pillars, Cases, Sustain, Process, Posts, Contact, Footer, Header). |
 | `src/i18n/` | Typed dictionaries: `types.ts` (shape), `es.ts` (default), `en.ts`. |
 | `src/data/cases.ts` | Case URLs, status and image paths. |
 | `src/pages/` | `/` (ES) and `/en/` (EN). |
@@ -61,6 +61,10 @@ PHP_BIN=/path/to/php npm run test:contact   # PHP_BIN defaults to `php` on PATH
 | `tests/` | Contact handler tests. |
 | `docs/` | Deploy, email and analytics guides. |
 | `odd/tasks/` | Working plan and decisions log. |
+
+## Instagram posts
+
+The "Posts" section reads `/gz-feed/feed.json` in the browser and shows up to six posts. Ground Zero - Core writes that folder on the hosting through `gz-core-feed.php`, so a new post needs no build or upload. The section stays hidden when the file is missing or empty. Neither the script, its config nor `gz-feed/` is part of this repository or of `dist/`: do not delete them from `public_html/`.
 
 ## Add or edit a case
 

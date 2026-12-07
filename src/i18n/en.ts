@@ -147,6 +147,13 @@ export const en: Dictionary = {
       { name: 'Operate', text: 'We stay: monitoring, support and continuous improvement.' },
     ],
   },
+  posts: {
+    id: 'posts',
+    label: 'ON INSTAGRAM',
+    title: 'What we posted lately',
+    link: 'View on Instagram',
+    locale: 'en-US',
+  },
   contact: {
     label: 'CONTACT',
     title: 'Got something in mind? Tell us what you need.',
