@@ -146,6 +146,13 @@ export const es: Dictionary = {
       { name: 'Operación', text: 'Nos quedamos: monitoreo, soporte y mejora continua.' },
     ],
   },
+  posts: {
+    id: 'publicaciones',
+    label: 'EN INSTAGRAM',
+    title: 'Lo último que publicamos',
+    link: 'Ver en Instagram',
+    locale: 'es-CL',
+  },
   contact: {
     label: 'CONTACTO',
     title: '¿Tienes algo en mente? Cuéntanos qué necesitas.',
